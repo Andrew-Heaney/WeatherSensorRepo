@@ -1,10 +1,13 @@
 import { z } from 'zod';
 
+const stringArrayQuery = z
+  .union([z.string().min(1), z.array(z.string().min(1))])
+  .transform((val) => (Array.isArray(val) ? val : [val]));
+
 export const GetWeatherDataSummarySchema = z.object({
-    metric: z
-      .union([z.string().min(1), z.array(z.string().min(1))])
-      .transform((val) => (Array.isArray(val) ? val : [val])),
-    period: z.enum(['day', 'week', 'month', 'custom']).optional(),
+    metric: stringArrayQuery,
+    sensorId: stringArrayQuery.optional(),
+    period: z.enum(['day', 'week', 'month', 'custom']),
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),
   })
