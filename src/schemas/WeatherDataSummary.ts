@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const stringArrayQuery = z
   .union([z.string().min(1), z.array(z.string().min(1))])
-  .transform((val) => (Array.isArray(val) ? val : [val]));
+  .transform((val) => (Array.isArray(val) ? val : [val]).map((v) => v.toLowerCase()));
 
 export const GetWeatherDataSummarySchema = z.object({
     metric: stringArrayQuery,

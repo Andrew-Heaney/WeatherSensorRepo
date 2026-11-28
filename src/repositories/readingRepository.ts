@@ -50,16 +50,28 @@ export class ReadingRepository {
     }));
   }
 
-  getSummary(from: string, to: string) : WeatherDataSummary[] {
-    const stmt  = this.db.prepare(`SELECT 
-                                    metric,
-                                    MIN(value) AS min,
-                                    MAX(value) AS max,
-                                    AVG(value) AS avg
-                                   FROM readings
-                                   WHERE recorded_at >= ?
-                                   AND recorded_at <= ?
-                                   GROUP BY metric`);
+  getSummary(from: string, to: string, sensor_id?: string[]) : WeatherDataSummary[] {
+const params: string[] = [from,to]
+
+    let sql  = `SELECT 
+                  metric,
+                  MIN(value) AS min,
+                  MAX(value) AS max,
+                  AVG(value) AS avg
+                  FROM readings
+                  WHERE recorded_at >= ?
+                  AND recorded_at <= ?`;
+
+    if (sensor_id && sensor_id.length > 0) {
+      const sensorIds = sensor_id.map(() => '?').join(', ');
+      sql += ` AND sensor_id IN (${sensorIds})`
+
+      params.push(...sensorIds);
+    }
+
+    sql += ` GROUP BY metric`;
+
+    let stmt = this.db.prepare(sql);
     
     const result = stmt.all(from, to);
 
