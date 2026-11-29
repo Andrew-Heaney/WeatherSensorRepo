@@ -16,4 +16,19 @@ describe('GET /ping', () => {
 
     await app.close();
   });
+  it('serves the OpenAPI spec at /docs/json', async () => {
+    const app = buildApp({ dbPath: ':memory:', logger: false });
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/docs/json',
+    });
+
+    assert.equal(response.statusCode, 200);
+    const spec = response.json();
+    assert.ok(spec.paths['/api/v1/readings']);
+    assert.ok(spec.paths['/api/v1/summary']);
+
+    await app.close();
+  });
 });

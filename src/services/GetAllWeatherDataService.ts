@@ -13,8 +13,6 @@ export class GetAllWeatherDataService {
   }
 
   getWeatherData(): GetAllWeatherDataResponse {
-    var result = this.repository.getAll();
-
-    return result;
+    return this.repository.getAll();
   }
 }

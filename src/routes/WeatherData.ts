@@ -1,10 +1,9 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import { z } from 'zod';
 import {
   CreateWeatherDataResponseSchema,
   CreateWeatherDataSchema,
 } from '../schemas/AddWeatherData.ts';
-import { GetAllWeatherDataResponseSchema, WeatherDataResponseSchema } from '../schemas/GetAllWeatherData.ts';
+import { GetAllWeatherDataResponseSchema } from '../schemas/GetAllWeatherData.ts';
 import { GetWeatherDataSummarySchema, GetWeatherDataSummaryResponseSchema } from '../schemas/WeatherDataSummary.ts';
 import type { WriteWeatherDataService } from '../services/WriteWeatherDataService.ts';
 import type { GetAllWeatherDataService } from '../services/GetAllWeatherDataService.ts';
@@ -25,6 +24,8 @@ export const weatherDataRoutes: FastifyPluginAsyncZod<WeatherDataRouteOptions> =
     '/readings',
     {
       schema: {
+        tags: ['Readings'],
+        summary: 'Store weather metrics for a sensor',
         body: CreateWeatherDataSchema,
         response: {
           201: CreateWeatherDataResponseSchema,
@@ -41,6 +42,8 @@ export const weatherDataRoutes: FastifyPluginAsyncZod<WeatherDataRouteOptions> =
     '/readings',
     {
       schema: {
+        tags: ['Readings'],
+        summary: 'Retrieve all stored sensor readings',
         response: {
           200: GetAllWeatherDataResponseSchema,
         },
@@ -54,19 +57,16 @@ export const weatherDataRoutes: FastifyPluginAsyncZod<WeatherDataRouteOptions> =
     '/summary',
     {
       schema: {
+        tags: ['Summary'],
+        summary: 'Retrieve statistics of stored data',
         querystring: GetWeatherDataSummarySchema,
         response: {
           200: GetWeatherDataSummaryResponseSchema,
-          500: z.object({ message: z.string() }),
         },
       },
     },
     async(request, reply) => {
       const result = getWeatherDataSummaryService.getWeatherDataSummary(request.query);
-
-      if (!result){
-        return reply.status(500).send({message: 'Internal Error has Occurred.'});
-      }
 
       return reply.status(200).send(result);
     },

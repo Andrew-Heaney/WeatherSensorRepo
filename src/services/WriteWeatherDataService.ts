@@ -19,8 +19,8 @@ export class WriteWeatherDataService {
 
     const rows: ReadingRow[] = Object.entries(input.metrics).map(
       ([metric, value]) => ({
-        sensorId: input.sensorId,
-        metric,
+        sensorId: input.sensorId.toLowerCase(),
+        metric: metric.trim().toLowerCase(),
         value,
         recordedAt,
       }),

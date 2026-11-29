@@ -13,7 +13,7 @@ export class WeatherDataSummaryService {
     this.repository = repository;
   }
 
-  getWeatherDataSummary(input: CreateGetWeatherDataSummaryInput): CreateGetWeatherDataSummaryResponse | undefined {
+  getWeatherDataSummary(input: CreateGetWeatherDataSummaryInput): CreateGetWeatherDataSummaryResponse {
     const now = new Date();
     let start: string;
     let finish: string;

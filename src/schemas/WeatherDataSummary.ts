@@ -9,9 +9,9 @@ const StatisticSchema = z.enum(['avg','min','max','sum']);
 export const GetWeatherDataSummarySchema = z.object({
     metric: stringArrayQuery,
     sensorId: stringArrayQuery.optional(),
-    period: z.enum(['day','week','month','custom']),
-    from: z.iso.date().optional(),
-    to: z.iso.date().optional(),
+    period: z.enum(['day','week','month','custom']).optional().describe('Time window(if empty, defaults to the last day)'),
+    from: z.iso.date().optional().describe('Start date- YYYY-MM-DD. Must be used with custom Period'),
+    to: z.iso.date().optional().describe('End date YYYY-MM-DD. Must be used with Custom Period'),
     statistic: StatisticSchema,
   })
   .refine((q) => !(q.from && q.to && q.from > q.to), {

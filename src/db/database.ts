@@ -18,7 +18,7 @@ export function createDatabase(dbPath = './weather.db'): DatabaseSync {
     );
 
     CREATE INDEX IF NOT EXISTS idx_readings_lookup
-      ON readings (sensor_id, metric, recorded_at);
+      ON readings  (recorded_at, sensor_id, metric);
   `);
 
   return db;
