@@ -1,4 +1,7 @@
 import Fastify from 'fastify';
+import fastifySwagger from '@fastify/swagger';
+import fastifySwaggerUi from '@fastify/swagger-ui';
+import { jsonSchemaTransform } from 'fastify-type-provider-zod';
 import {
   serializerCompiler,
   validatorCompiler,
@@ -29,6 +32,25 @@ export function buildApp(options: AppOptions = {}) {
 
   app.addHook('onClose', async () => {
     db.close();
+  });
+
+  app.register(fastifySwagger, {
+    openapi: {
+      info: {
+        title: 'Weather Data API',
+        description: 'REST API for ingesting and querying weather sensor metrics',
+        version: '1.0.0',
+      },
+      tags: [
+        { name: 'Readings', description: 'Ingest sensor readings' },
+        { name: 'Summary', description: 'Query aggregated weather metrics' },
+      ],
+    },
+    transform: jsonSchemaTransform,
+  });
+
+  app.register(fastifySwaggerUi, {
+    routePrefix: '/docs',
   });
 
   app.get('/ping', async () => {
