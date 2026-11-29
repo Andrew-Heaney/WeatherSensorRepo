@@ -12,6 +12,7 @@ export interface WeatherDataSummary {
   min: number;
   max: number;
   avg: number;
+  sum: number;
 }
 
 export class ReadingRepository {
@@ -57,7 +58,8 @@ const params: string[] = [from,to]
                   metric,
                   MIN(value) AS min,
                   MAX(value) AS max,
-                  AVG(value) AS avg
+                  AVG(value) AS avg,
+                  SUM(value) AS sum
                   FROM readings
                   WHERE recorded_at >= ?
                   AND recorded_at <= ?`;
@@ -66,20 +68,21 @@ const params: string[] = [from,to]
       const sensorIds = sensor_id.map(() => '?').join(', ');
       sql += ` AND sensor_id IN (${sensorIds})`
 
-      params.push(...sensorIds);
+      params.push(...sensor_id);
     }
 
     sql += ` GROUP BY metric`;
 
     let stmt = this.db.prepare(sql);
     
-    const result = stmt.all(from, to);
+    const result = stmt.all(...params);
 
     return result.map((row) => ({
       metric: String(row.metric),
       min: Number(row.min),
       max: Number(row.max),
-      avg: Number(row.avg)
+      avg: Number(row.avg),
+      sum: Number(row.sum)
       }));
       
   }

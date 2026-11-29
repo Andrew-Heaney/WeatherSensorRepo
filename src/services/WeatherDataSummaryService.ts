@@ -2,9 +2,6 @@ import type {
   ReadingRepository,
   } from '../repositories/readingRepository.ts';
 import type {
-  WeatherDataResponse,
-} from '../schemas/GetAllWeatherData.ts';
-import type {
   CreateGetWeatherDataSummaryInput,
   CreateGetWeatherDataSummaryResponse,
 } from '../schemas/WeatherDataSummary.ts'
@@ -59,10 +56,14 @@ export class WeatherDataSummaryService {
         break;
       }
     }
-    var getData = this.repository.getSummary(start,finish);
+    var getData = this.repository.getSummary(start,finish, input.sensorId);
 
     var result = getData.filter(x => input.metric.includes(x.metric));
-
-    return result;
+    
+    return result.map((x) => ({
+      metric: x.metric,
+      statistic: input.statistic,
+      value: x[input.statistic],
+    }));
   }
 }
